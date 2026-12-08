@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caça ao Phishing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1a14;--card:#17251d;--ink:#eef6f0;--mut:#9fb5a8;--red:#ff4d5e;--green:#2fd682;--yel:#ffd23f;--line:#2b4034}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:'Archivo Black',Impact,sans-serif;line-height:1.05;margin:0 0 .4em}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px}
+.btn{min-height:50px;padding:12px 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn.go{background:var(--yel);border-color:var(--yel);color:#1a1a1a}
+.btn.bad{background:var(--red);border-color:var(--red);color:#fff;font-size:20px}
+.btn.ok{background:var(--green);border-color:var(--green);color:#06210f;font-size:20px}
+.btn:disabled{opacity:.35;cursor:default}
+input{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.hide{display:none!important}
+.mut{color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700}
+.msg{background:#fff;color:#1b1b1b;border-radius:18px;padding:18px;box-shadow:0 10px 30px #0006;margin:10px 0 18px}
+.msg .hd{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:12px}
+.msg .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.msg .from{font-weight:700}.msg .sub{font-size:13px;color:#666;word-break:break-all}
+.msg .body{white-space:pre-line;word-break:break-word}
+.msg .link{color:#1a5fd6;text-decoration:underline;word-break:break-all}
+.ch{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--line);color:var(--ink);margin-bottom:6px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fb{border-radius:16px;padding:16px 18px;margin-top:16px;border:2px solid}
+.fb.right{border-color:var(--green);background:#123322}.fb.wrong{border-color:var(--red);background:#3a1519}
+.fb ul{margin:.4em 0 0;padding-left:1.2em}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--yel);transition:width .4s}
+.big{font-family:'Archivo Black',sans-serif;font-size:clamp(56px,14vw,96px);color:var(--yel);line-height:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section id="start">
+  <p class="ch">Núcleo WIT</p>
+  <h1 style="font-size:clamp(38px,8vw,64px)">Caça ao <span style="color:var(--red)">Phishing</span> 🎣</h1>
+  <p class="mut">Vocês vão ver 10 mensagens de verdade do dia a dia: SMS, WhatsApp, e-mail, Instagram. Para cada uma, decidam em dupla: <b style="color:var(--red)">GOLPE</b> ou <b style="color:var(--green)">SEGURO</b>? Acertar vale 10 pontos. Cuidado: tem mensagem segura no meio!</p>
+  <label for="team"><b>Nome da dupla</b></label>
+  <input id="team" maxlength="40" placeholder="Ex.: Ana e Pedro" style="margin:8px 0 16px">
+  <button class="btn go" id="go">Começar a caçada</button>
+</section>
+
+<section id="game" class="hide">
+  <div class="top"><span class="pill" id="count"></span><span class="pill" id="score"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <span class="ch" id="chan"></span>
+  <div class="msg" id="msg"></div>
+  <div class="ans">
+    <button class="btn bad" id="bBad">🚩 Golpe</button>
+    <button class="btn ok" id="bOk">✅ Seguro</button>
+  </div>
+  <div id="fb" class="fb hide"></div>
+  <button class="btn go hide" id="next" style="margin-top:14px;width:100%">Próxima mensagem →</button>
+</section>
+
+<section id="end" class="hide" style="text-align:center">
+  <p class="mut" id="endTeam"></p>
+  <div class="big" id="endScore"></div>
+  <p style="font-size:20px" id="endMsg"></p>
+  <p class="mut">Mostre esta tela para o(a) professor(a) anotar no placar da aula.</p>
+  <button class="btn" id="again">Jogar de novo</button>
+</section>
+
+</main>
+<script>
+{
+const Q=[
+{c:'SMS',av:'#e67e22',from:'ENTREGAS JÁ',sub:'Número: 29784',body:'Sua encomenda está RETIDA. Pague a taxa de R$ 2,49 em até 24h ou ela será devolvida: ',link:'entregasja-taxa.com/pagar',g:1,p:['Você nem estava esperando encomenda e aparece uma taxa do nada.','O link tem um endereço estranho, que não é o site oficial.','Pressão de tempo: "em até 24h".']},
+{c:'WhatsApp',av:'#25d366',from:'+55 11 9xxxx-4821',sub:'Número não salvo',body:'Oi mãe, troquei de número! 😅 Salva esse aí. Preciso de um Pix de R$ 800 urgente pra pagar uma conta, te devolvo amanhã.',g:1,p:['Número desconhecido dizendo ser alguém da família.','Pede dinheiro com urgência.','Como checar: ligue para o número antigo da pessoa antes de qualquer Pix.']},
+{c:'E-mail',av:'#2e86de',from:'Secretaria da Escola',sub:'secretaria@escola.sp.gov.br',body:'Olá, famílias! A reunião de pais será no dia 12, às 18h, no pátio. Contamos com a presença de vocês.',g:0,p:['Remetente conhecido, com endereço oficial.','Não pede senha, dinheiro nem dados.','Não tem link nem anexo suspeito.']},
+{c:'E-mail',av:'#8e44ad',from:'Suporte BlockCraft',sub:'suporte@blockcraft-seguranca.xyz',body:'ATENÇÃO! Sua conta será BANIDA em 24 horas por atividade suspeita. Confirme seu usuário e senha agora: ',link:'blockcraft-seguranca.xyz/login',g:1,p:['Ameaça e pressa ("banida em 24 horas").','Pede sua senha: nenhum site sério pede senha por e-mail.','Endereço estranho terminado em .xyz.']},
+{c:'SMS',av:'#34495e',from:'Verificação',sub:'Você acabou de pedir para entrar no app',body:'Seu código de acesso é 482913. Não compartilhe esse código com ninguém.',g:0,p:['Você mesmo pediu o código agora.','A mensagem diz para NÃO compartilhar e não tem link.','Atenção: se alguém te pedir esse código depois, aí é golpe!']},
+{c:'Instagram',av:'#e1306c',from:'@promo.celulares.oficiaal',sub:'Mensagem direta',body:'🎉 PARABÉNS!!! Você foi sorteado(a) e ganhou um celular novo! Para receber, é só pagar o frete de R$ 39,90 no link da bio.',g:1,p:['Você não participou de nenhum sorteio.','Prêmio bom demais com pagamento antes.','Perfil com nome esquisito ("oficiaal").']},
+{c:'SMS',av:'#c0392b',from:'BANCO AURORA',sub:'Número: 27420',body:'Compra de R$ 1.200,00 APROVADA em LOJA ONLINE. Se não reconhece, ligue AGORA para 0800 555 0199.',g:1,p:['O susto é proposital, para você agir sem pensar.','O golpe está no telefone da mensagem: quem atende é o golpista.','Como checar: ligue só no número que está atrás do cartão ou abra o app do banco.']},
+{c:'Navegador',av:'#16a085',from:'megashop.com.br',sub:'🔒 https://www.megashop.com.br/carrinho',body:'Você digitou o endereço da loja que já conhece e está finalizando uma compra no carrinho.',g:0,p:['Foi você quem digitou o endereço, não clicou em link de mensagem.','O endereço está certinho e tem o cadeado (conexão cifrada).','O cadeado sozinho não garante nada, mas aqui todas as pistas batem.']},
+{c:'E-mail',av:'#f39c12',from:'Prof. Carla (Matemática)',sub:'carla.souza@escola.sp.gov.br',body:'Turma, a atividade de frações já está no Google Sala de Aula. Entrem pelo app da escola, como sempre.',g:0,p:['Professora conhecida, com e-mail oficial da escola.','Manda entrar pelo caminho de sempre, sem link estranho.','Não pede senha nem dinheiro.']},
+{c:'WhatsApp',av:'#25d366',from:'Vagas Rápidas 💰',sub:'Grupo: Renda Extra Fácil',body:'Ganhe R$ 300 POR DIA só curtindo vídeos! 🤑 Vagas limitadas! Para liberar seu acesso, pague R$ 50 de cadastro.',g:1,p:['Dinheiro fácil demais para ser verdade.','Pede pagamento para "liberar" o trabalho.','"Vagas limitadas" = pressão para você não pensar.']}
+];
+const $=s=>document.querySelector(s);
+let order=[],i=0,pts=0,hits=0,team='';
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function show(id){['start','game','end'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id))}
+function render(){const q=Q[order[i]];$('#count').textContent='Mensagem '+(i+1)+' de '+Q.length;$('#score').textContent=pts+' pontos';$('#prog').style.width=(i/Q.length*100)+'%';$('#chan').textContent=q.c;
+ const m=$('#msg');m.innerHTML='';const hd=document.createElement('div');hd.className='hd';const av=document.createElement('div');av.className='av';av.style.background=q.av;av.textContent=q.from.replace(/[^A-Za-zÀ-ú0-9]/g,'').charAt(0).toUpperCase()||'?';const t=document.createElement('div');const f=document.createElement('div');f.className='from';f.textContent=q.from;const s=document.createElement('div');s.className='sub';s.textContent=q.sub;t.append(f,s);hd.append(av,t);
+ const b=document.createElement('div');b.className='body';b.textContent=q.body;if(q.link){const l=document.createElement('span');l.className='link';l.textContent=q.link;b.append(l)}m.append(hd,b);
+ $('#fb').classList.add('hide');$('#next').classList.add('hide');$('#bBad').disabled=$('#bOk').disabled=false}
+function answer(g){const q=Q[order[i]];const right=(g===q.g);if(right){pts+=10;hits++}$('#bBad').disabled=$('#bOk').disabled=true;$('#score').textContent=pts+' pontos';
+ const fb=$('#fb');fb.className='fb '+(right?'right':'wrong');fb.innerHTML='';const h=document.createElement('b');h.textContent=(right?'Acertou! ':'Errou! ')+'Essa mensagem é '+(q.g?'GOLPE 🚩':'SEGURA ✅');const ul=document.createElement('ul');q.p.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.append(li)});fb.append(h,ul);
+ $('#next').textContent=i===Q.length-1?'Ver resultado':'Próxima mensagem →';$('#next').classList.remove('hide')}
+$('#bBad').onclick=()=>answer(1);$('#bOk').onclick=()=>answer(0);
+$('#next').onclick=()=>{i++;if(i<Q.length)render();else finish()};
+function finish(){show('end');$('#endTeam').textContent=team;$('#endScore').textContent=pts;$('#endMsg').textContent=hits+' de '+Q.length+' acertos'+(hits>=9?' — caçadores profissionais! 🏆':hits>=6?' — mandaram bem! 👏':' — bora revisar as pistas 👀')}
+function start(){team=$('#team').value.trim()||'Dupla sem nome';order=shuffle([...Q.keys()]);i=0;pts=0;hits=0;show('game');render()}
+$('#go').onclick=start;$('#again').onclick=()=>show('start');
+}
+</script>
+</body>
+</html>
