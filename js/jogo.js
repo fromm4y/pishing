@@ -1,30 +1,287 @@
-{
-const Q=[
-{c:'SMS',av:'#e67e22',from:'ENTREGAS JÁ',sub:'Número: 29784',body:'Sua encomenda está RETIDA. Pague a taxa de R$ 2,49 em até 24h ou ela será devolvida: ',link:'entregasja-taxa.com/pagar',g:1,p:['Você nem estava esperando encomenda e aparece uma taxa do nada.','O link tem um endereço estranho, que não é o site oficial.','Pressão de tempo: "em até 24h".']},
-{c:'WhatsApp',av:'#25d366',from:'+55 11 9xxxx-4821',sub:'Número não salvo',body:'Oi mãe, troquei de número! 😅 Salva esse aí. Preciso de um Pix de R$ 800 urgente pra pagar uma conta, te devolvo amanhã.',g:1,p:['Número desconhecido dizendo ser alguém da família.','Pede dinheiro com urgência.','Como checar: ligue para o número antigo da pessoa antes de qualquer Pix.']},
-{c:'E-mail',av:'#2e86de',from:'Secretaria da Escola',sub:'secretaria@escola.sp.gov.br',body:'Olá, famílias! A reunião de pais será no dia 12, às 18h, no pátio. Contamos com a presença de vocês.',g:0,p:['Remetente conhecido, com endereço oficial.','Não pede senha, dinheiro nem dados.','Não tem link nem anexo suspeito.']},
-{c:'E-mail',av:'#8e44ad',from:'Suporte BlockCraft',sub:'suporte@blockcraft-seguranca.xyz',body:'ATENÇÃO! Sua conta será BANIDA em 24 horas por atividade suspeita. Confirme seu usuário e senha agora: ',link:'blockcraft-seguranca.xyz/login',g:1,p:['Ameaça e pressa ("banida em 24 horas").','Pede sua senha: nenhum site sério pede senha por e-mail.','Endereço estranho terminado em .xyz.']},
-{c:'SMS',av:'#34495e',from:'Verificação',sub:'Você acabou de pedir para entrar no app',body:'Seu código de acesso é 482913. Não compartilhe esse código com ninguém.',g:0,p:['Você mesmo pediu o código agora.','A mensagem diz para NÃO compartilhar e não tem link.','Atenção: se alguém te pedir esse código depois, aí é golpe!']},
-{c:'Instagram',av:'#e1306c',from:'@promo.celulares.oficiaal',sub:'Mensagem direta',body:'🎉 PARABÉNS!!! Você foi sorteado(a) e ganhou um celular novo! Para receber, é só pagar o frete de R$ 39,90 no link da bio.',g:1,p:['Você não participou de nenhum sorteio.','Prêmio bom demais com pagamento antes.','Perfil com nome esquisito ("oficiaal").']},
-{c:'SMS',av:'#c0392b',from:'BANCO AURORA',sub:'Número: 27420',body:'Compra de R$ 1.200,00 APROVADA em LOJA ONLINE. Se não reconhece, ligue AGORA para 0800 555 0199.',g:1,p:['O susto é proposital, para você agir sem pensar.','O golpe está no telefone da mensagem: quem atende é o golpista.','Como checar: ligue só no número que está atrás do cartão ou abra o app do banco.']},
-{c:'Navegador',av:'#16a085',from:'megashop.com.br',sub:'🔒 https://www.megashop.com.br/carrinho',body:'Você digitou o endereço da loja que já conhece e está finalizando uma compra no carrinho.',g:0,p:['Foi você quem digitou o endereço, não clicou em link de mensagem.','O endereço está certinho e tem o cadeado (conexão cifrada).','O cadeado sozinho não garante nada, mas aqui todas as pistas batem.']},
-{c:'E-mail',av:'#f39c12',from:'Prof. Carla (Matemática)',sub:'carla.souza@escola.sp.gov.br',body:'Turma, a atividade de frações já está no Google Sala de Aula. Entrem pelo app da escola, como sempre.',g:0,p:['Professora conhecida, com e-mail oficial da escola.','Manda entrar pelo caminho de sempre, sem link estranho.','Não pede senha nem dinheiro.']},
-{c:'WhatsApp',av:'#25d366',from:'Vagas Rápidas 💰',sub:'Grupo: Renda Extra Fácil',body:'Ganhe R$ 300 POR DIA só curtindo vídeos! 🤑 Vagas limitadas! Para liberar seu acesso, pague R$ 50 de cadastro.',g:1,p:['Dinheiro fácil demais para ser verdade.','Pede pagamento para "liberar" o trabalho.','"Vagas limitadas" = pressão para você não pensar.']}
-];
-const $=s=>document.querySelector(s);
-let order=[],i=0,pts=0,hits=0,team='';
-function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
-function show(id){['start','game','end'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id))}
-function render(){const q=Q[order[i]];$('#count').textContent='Mensagem '+(i+1)+' de '+Q.length;$('#score').textContent=pts+' pontos';$('#prog').style.width=(i/Q.length*100)+'%';$('#chan').textContent=q.c;
- const m=$('#msg');m.innerHTML='';const hd=document.createElement('div');hd.className='hd';const av=document.createElement('div');av.className='av';av.style.background=q.av;av.textContent=q.from.replace(/[^A-Za-zÀ-ú0-9]/g,'').charAt(0).toUpperCase()||'?';const t=document.createElement('div');const f=document.createElement('div');f.className='from';f.textContent=q.from;const s=document.createElement('div');s.className='sub';s.textContent=q.sub;t.append(f,s);hd.append(av,t);
- const b=document.createElement('div');b.className='body';b.textContent=q.body;if(q.link){const l=document.createElement('span');l.className='link';l.textContent=q.link;b.append(l)}m.append(hd,b);
- $('#fb').classList.add('hide');$('#next').classList.add('hide');$('#bBad').disabled=$('#bOk').disabled=false}
-function answer(g){const q=Q[order[i]];const right=(g===q.g);if(right){pts+=10;hits++}$('#bBad').disabled=$('#bOk').disabled=true;$('#score').textContent=pts+' pontos';
- const fb=$('#fb');fb.className='fb '+(right?'right':'wrong');fb.innerHTML='';const h=document.createElement('b');h.textContent=(right?'Acertou! ':'Errou! ')+'Essa mensagem é '+(q.g?'GOLPE 🚩':'SEGURA ✅');const ul=document.createElement('ul');q.p.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.append(li)});fb.append(h,ul);
- $('#next').textContent=i===Q.length-1?'Ver resultado':'Próxima mensagem →';$('#next').classList.remove('hide')}
-$('#bBad').onclick=()=>answer(1);$('#bOk').onclick=()=>answer(0);
-$('#next').onclick=()=>{i++;if(i<Q.length)render();else finish()};
-function finish(){show('end');$('#endTeam').textContent=team;$('#endScore').textContent=pts;$('#endMsg').textContent=hits+' de '+Q.length+' acertos'+(hits>=9?' — caçadores profissionais! 🏆':hits>=6?' — mandaram bem! 👏':' — bora revisar as pistas 👀')}
-function start(){team=$('#team').value.trim()||'Dupla sem nome';order=shuffle([...Q.keys()]);i=0;pts=0;hits=0;show('game');render()}
-$('#go').onclick=start;$('#again').onclick=()=>show('start');
-}
+/*
+ * Fluxo do jogo: sorteio por nível, caça às pistas, pontuação, revisão e placa da turma.
+ * Nenhum dado sai do navegador. O nome da dupla fica só na memória (some ao fechar).
+ * Só o código da turma é guardado no localStorage, para o(a) professor(a) não redigitar.
+ */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var NOMES_NIVEL = { 1: '🟢 Fácil', 2: '🟡 Médio', 3: '🔴 Difícil' };
+  var PTS_ACERTO = 10, PTS_PISTA = 5, PTS_MARCA_ERRADA = 2, QTD_GOLPES = 6, QTD_SEGURAS = 4;
+  var RE_PISTA = /\[\[([^|\]]+)\|(\w+)\]\]/g;
+
+  /* ---------- sorteio (com ?seed=N fica reproduzível, útil pra testes) ---------- */
+  var params = new URLSearchParams(location.search);
+  var seed = params.get('seed');
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+  function mulberry(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var rnd = seed !== null ? mulberry(hash(seed)) : Math.random;
+  function embaralha(a) {
+    for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(rnd() * (k + 1)); var x = a[k]; a[k] = a[j]; a[j] = x; }
+    return a;
+  }
+  function sortear(nivel) {
+    var doNivel = MENSAGENS.filter(function (m) { return m.nivel === nivel; });
+    var golpes = embaralha(doNivel.filter(function (m) { return m.golpe; })).slice(0, QTD_GOLPES);
+    var seguras = embaralha(doNivel.filter(function (m) { return !m.golpe; })).slice(0, QTD_SEGURAS);
+    return embaralha(golpes.concat(seguras));
+  }
+
+  /* ---------- estado ---------- */
+  var S = { nivel: 1, caca: true, dupla: '', turma: '', fila: [], i: 0, pts: 0, rodadas: [], trechos: [], marcadas: null, respondida: false };
+
+  function mostra(id) {
+    ['start', 'game', 'end'].forEach(function (s) { $('#' + s).classList.toggle('hide', s !== id); });
+    $('#wrap').classList.toggle('largo', id === 'game');
+    window.scrollTo(0, 0);
+  }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function pistasDe(m) {
+    var out = [];
+    ['de', 'info', 'assunto', 'url', 'titulo', 'corpo', 'scan'].forEach(function (k) {
+      if (!m[k]) return;
+      String(m[k]).replace(RE_PISTA, function (_, t, tipo) { if (tipo !== 'linkok') out.push({ t: t, tipo: tipo }); });
+    });
+    return out;
+  }
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+
+  /* ---------- tela inicial ---------- */
+  try { $('#turma').value = localStorage.getItem('cp_turma') || ''; } catch (e) { /* navegador sem localStorage */ }
+  $('#turma').addEventListener('input', function () {
+    try { localStorage.setItem('cp_turma', this.value.trim().toUpperCase()); } catch (e) { /* ok */ }
+  });
+  document.querySelectorAll('input[name=nivel]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      document.querySelectorAll('.nivel-op').forEach(function (l) { l.classList.toggle('sel', l.contains(document.querySelector('input[name=nivel]:checked'))); });
+    });
+  });
+  function sincronizaSom(v) {
+    Efeitos.setSom(v);
+    $('#optSom').checked = v;
+    $('#somBtn').setAttribute('aria-pressed', String(v));
+    $('#somBtn').textContent = v ? '🔊 Som' : '🔇 Som';
+  }
+  $('#optSom').addEventListener('change', function () { sincronizaSom(this.checked); });
+  $('#somBtn').addEventListener('click', function () { sincronizaSom(!Efeitos.somLigado()); });
+  $('#team').addEventListener('keydown', function (e) { if (e.key === 'Enter') iniciar(); });
+
+  function iniciar() {
+    S.dupla = $('#team').value.trim() || 'Dupla sem nome';
+    S.turma = $('#turma').value.trim().toUpperCase();
+    S.nivel = Number(document.querySelector('input[name=nivel]:checked').value);
+    S.caca = $('#optCaca').checked;
+    S.fila = sortear(S.nivel);
+    S.i = 0; S.pts = 0; S.rodadas = [];
+    mostra('game');
+    desenhar();
+  }
+
+  /* ---------- rodada ---------- */
+  function desenhar() {
+    var m = S.fila[S.i];
+    S.marcadas = new Set();
+    S.respondida = false;
+    $('#game').classList.remove('respondida');
+    $('#count').textContent = 'Mensagem ' + (S.i + 1) + ' de ' + S.fila.length;
+    $('#nivelPill').textContent = NOMES_NIVEL[S.nivel];
+    $('#score').textContent = S.pts + ' pts';
+    $('#prog').style.width = (S.i / S.fila.length * 100) + '%';
+    $('#chan').textContent = CANAIS[m.canal];
+
+    var ctx = $('#ctx');
+    ctx.textContent = '';
+    ctx.classList.toggle('hide', !m.contexto);
+    if (m.contexto) ctx.append(el('b', null, '📍 Situação: '), m.contexto);
+
+    S.trechos = Canais.desenhar(m, $('#msg'), { caca: S.caca });
+    Efeitos.anima($('#msg').firstElementChild, 'novo');
+    if (S.caca) S.trechos.forEach(function (t, k) {
+      t.el.addEventListener('click', function () { marcar(k); });
+      t.el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); marcar(k); }
+      });
+    });
+    $('#cacaBox').classList.toggle('hide', !S.caca);
+    atualizaContador();
+    $('#fb').classList.add('hide');
+    $('#next').classList.add('hide');
+    $('#bBad').disabled = $('#bOk').disabled = false;
+    $('#bBad').classList.remove('esc'); $('#bOk').classList.remove('esc');
+  }
+
+  function atualizaContador() {
+    $('#contador').textContent = '🚩 Marcadas: ' + S.marcadas.size;
+  }
+
+  function marcar(k) {
+    if (S.respondida) return;
+    var t = S.trechos[k];
+    if (S.marcadas.has(k)) S.marcadas.delete(k); else S.marcadas.add(k);
+    t.el.setAttribute('aria-pressed', String(S.marcadas.has(k)));
+    atualizaContador();
+    Efeitos.som('marca');
+  }
+
+  function responder(chuteGolpe) {
+    if (S.respondida) return;
+    S.respondida = true;
+    $('#game').classList.add('respondida');
+    var m = S.fila[S.i];
+    var certo = chuteGolpe === m.golpe;
+    var totalPistas = 0, achadas = 0, erradas = 0;
+    S.trechos.forEach(function (t, k) {
+      var marcado = S.marcadas.has(k);
+      if (t.tipo) { totalPistas++; if (marcado) achadas++; } else if (marcado) erradas++;
+    });
+    var bonus = S.caca ? PTS_PISTA * achadas - PTS_MARCA_ERRADA * erradas : 0;
+    var pts = Math.max(0, (certo ? PTS_ACERTO : 0) + bonus);
+    S.pts += pts;
+    S.rodadas.push({
+      m: m, resposta: chuteGolpe, certo: certo, achadas: achadas, totalPistas: totalPistas, erradas: erradas,
+      pts: pts, max: PTS_ACERTO + (S.caca ? PTS_PISTA * totalPistas : 0)
+    });
+
+    revelar();
+    $('#bBad').disabled = $('#bOk').disabled = true;
+    $(chuteGolpe ? '#bBad' : '#bOk').classList.add('esc');
+    feedback(m, certo, totalPistas, achadas, erradas, pts);
+    $('#score').textContent = S.pts + ' pts';
+    Efeitos.anima($('#score'), 'pop');
+    Efeitos.anima($('#msg').firstElementChild, certo ? 'anim-acerto' : 'anim-erro');
+    Efeitos.som(certo ? 'acerto' : 'erro');
+    $('#next').textContent = S.i === S.fila.length - 1 ? 'Ver resultado 🏁' : 'Próxima mensagem →';
+    $('#next').classList.remove('hide');
+    var fb = $('#fb');
+    fb.focus({ preventScroll: true });
+    if (window.innerWidth < 980) fb.scrollIntoView({ block: 'nearest' });
+  }
+
+  // depois de responder: mostra pistas achadas, as que faltaram e as marcações erradas
+  function revelar() {
+    S.trechos.forEach(function (t, k) {
+      var e = t.el, marcado = S.marcadas.has(k), cls = null, txt = null, bcls = null;
+      e.removeAttribute('role'); e.removeAttribute('tabindex'); e.removeAttribute('aria-pressed');
+      if (t.tipo) {
+        var info = TIPOS_PISTA[t.tipo];
+        if (!S.caca) { cls = 'r-show'; bcls = 'b-show'; txt = info.icone + ' ' + info.nome; }
+        else if (marcado) { cls = 'r-ok'; bcls = 'b-ok'; txt = '✔ ' + info.icone + ' ' + info.nome; }
+        else { cls = 'r-miss'; bcls = 'b-miss'; txt = '👀 Faltou: ' + info.icone + ' ' + info.nome; }
+      } else if (marcado) { cls = 'r-x'; bcls = 'b-x'; txt = '✖ não era pista'; }
+      if (cls) { e.classList.add(cls); e.after(el('span', 'badge ' + bcls, txt)); }
+    });
+  }
+
+  function feedback(m, certo, totalPistas, achadas, erradas, pts) {
+    var fb = $('#fb');
+    fb.className = 'fb ' + (certo ? 'right' : 'wrong');
+    fb.textContent = '';
+    fb.appendChild(el('h3', null, certo ? '✅ Acertou!' : '❌ Errou!'));
+    fb.appendChild(el('p', null, 'Essa mensagem é ' + (m.golpe ? 'GOLPE 🚩' : 'SEGURA ✅')));
+
+    var conta = el('div', 'conta');
+    conta.appendChild(el('span', null, certo ? '+10 resposta certa' : '+0 resposta'));
+    if (S.caca && totalPistas) conta.appendChild(el('span', null, '🔍 ' + achadas + ' de ' + plural(totalPistas, 'pista', 'pistas') + ': +' + PTS_PISTA * achadas));
+    if (S.caca && erradas) conta.appendChild(el('span', null, '✖ ' + plural(erradas, 'marcação errada', 'marcações erradas') + ': −' + PTS_MARCA_ERRADA * erradas));
+    conta.appendChild(el('span', null, '= +' + pts + ' nesta rodada'));
+    fb.appendChild(conta);
+
+    if (S.caca && totalPistas) fb.appendChild(el('p', 'legenda', 'Na mensagem: ✔ = vocês acharam · 👀 = faltou achar · ✖ = não era pista'));
+    else if (S.caca && erradas) fb.appendChild(el('p', 'legenda', '✖ = vocês marcaram, mas não era pista. Nem tudo é golpe!'));
+
+    var ul = el('ul');
+    m.dicas.forEach(function (d) { ul.appendChild(el('li', null, d)); });
+    fb.appendChild(ul);
+  }
+
+  function proxima() {
+    S.i++;
+    if (S.i < S.fila.length) { desenhar(); window.scrollTo(0, 0); var c = $('#msg .seg[role=button]'); if (document.activeElement === $('#next') && c) c.focus({ preventScroll: true }); }
+    else fim();
+  }
+
+  /* ---------- final ---------- */
+  function selo(r) {
+    if (r >= 0.9) return '🏆 Mestres da Caçada';
+    if (r >= 0.75) return '🥇 Selo Ouro';
+    if (r >= 0.5) return '🥈 Selo Prata';
+    return '🥉 Selo Bronze';
+  }
+
+  function fim() {
+    mostra('end');
+    var max = 0, acertos = 0, achadas = 0, totalPistas = 0;
+    S.rodadas.forEach(function (r) { max += r.max; if (r.certo) acertos++; achadas += r.achadas; totalPistas += r.totalPistas; });
+    var razao = max ? S.pts / max : 0;
+
+    $('#pTurma').textContent = S.turma || '—';
+    $('#pDupla').textContent = S.dupla;
+    $('#pNivel').textContent = NOMES_NIVEL[S.nivel] + (S.caca ? ' · caça às pistas' : '');
+    $('#pPts').textContent = S.pts;
+    $('#pPts').appendChild(el('small', null, ' pts'));
+    $('#pSelo').textContent = selo(razao);
+    var st = $('#pStats');
+    st.textContent = '';
+    st.appendChild(el('span', null, '✅ ' + acertos + '/' + S.rodadas.length + ' acertos'));
+    if (S.caca) st.appendChild(el('span', null, '🔍 ' + achadas + '/' + totalPistas + ' pistas'));
+
+    var rev = $('#revisao');
+    rev.textContent = '';
+    var erros = S.rodadas.filter(function (r) { return !r.certo; });
+    if (!erros.length) {
+      rev.appendChild(el('p', 'zero-erro', 'Zero erros! 🏆 Vocês não caíram em nenhuma. Agora ensinem alguém da família a fazer o mesmo.'));
+    }
+    erros.forEach(function (r) {
+      var m = r.m, card = el('div', 'rev');
+      var topo = el('div', 'rev-topo');
+      topo.append(el('span', 'tag ' + (m.golpe ? 'golpe' : 'seguro'), m.golpe ? 'Era GOLPE 🚩' : 'Era SEGURA ✅'), el('span', 'ch', CANAIS[m.canal]));
+      topo.appendChild(el('b', null, Canais.semMarcas(m.canal === 'web' ? m.url : m.de)));
+      card.appendChild(topo);
+      var resumo = Canais.semMarcas(m.assunto || m.titulo || m.corpo).replace(/\s+/g, ' ');
+      card.appendChild(el('p', 'rev-resumo', '“' + (resumo.length > 120 ? resumo.slice(0, 117) + '…' : resumo) + '”'));
+      card.appendChild(el('p', null, 'Vocês responderam: ' + (r.resposta ? 'Golpe' : 'Seguro') + '.'));
+      var ul = el('ul');
+      pistasDe(m).forEach(function (p) {
+        var i = TIPOS_PISTA[p.tipo];
+        ul.appendChild(el('li', null, i.icone + ' ' + i.nome + ': “' + p.t + '”'));
+      });
+      m.dicas.forEach(function (d) { ul.appendChild(el('li', null, d)); });
+      card.appendChild(ul);
+      rev.appendChild(card);
+    });
+
+    Efeitos.som('fim');
+    var placa = $('#placa');
+    placa.tabIndex = -1;
+    placa.focus({ preventScroll: true });
+  }
+
+  $('#go').addEventListener('click', iniciar);
+  $('#bBad').addEventListener('click', function () { responder(true); });
+  $('#bOk').addEventListener('click', function () { responder(false); });
+  $('#next').addEventListener('click', proxima);
+  $('#again').addEventListener('click', iniciar);
+  $('#inicio').addEventListener('click', function () { mostra('start'); });
+
+  // ganchos só para os testes automáticos (ativos apenas com ?seed=)
+  if (seed !== null) {
+    window.__teste = {
+      mensagem: function () { return S.fila[S.i] && S.fila[S.i].id; },
+      pistas: function () { return S.trechos.map(function (t, k) { return t.tipo ? k : -1; }).filter(function (k) { return k >= 0; }); },
+      trechos: function () { return S.trechos.length; },
+      pontos: function () { return S.pts; }
+    };
+  }
+})();

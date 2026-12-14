@@ -4,44 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caça ao Phishing</title>
+<meta name="description" content="Jogo em dupla para aprender a reconhecer golpes digitais. Todas as marcas e mensagens são fictícias.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-<main class="wrap">
+<main class="wrap" id="wrap">
 
-<section id="start">
+<!-- ================= INÍCIO ================= -->
+<section id="start" aria-labelledby="t-inicio">
   <p class="ch">Núcleo WIT</p>
-  <h1 class="titulo">Caça ao <span class="t-red">Phishing</span> 🎣</h1>
-  <p class="mut">Vocês vão ver 10 mensagens de verdade do dia a dia: SMS, WhatsApp, e-mail, Instagram. Para cada uma, decidam em dupla: <b class="t-red">GOLPE</b> ou <b class="t-green">SEGURO</b>? Acertar vale 10 pontos. Cuidado: tem mensagem segura no meio!</p>
+  <h1 class="titulo" id="t-inicio">Caça ao <span class="t-red">Phishing</span> 🎣</h1>
+  <p class="mut">Vocês vão receber 10 mensagens do dia a dia: SMS, app de mensagem, e-mail, rede social, site e QR code. Primeiro <b>cacem as pistas</b>: toquem nas partes suspeitas. Depois decidam em dupla: <b class="t-red">GOLPE</b> ou <b class="t-green">SEGURO</b>? Tem mensagem segura no meio, então nada de chutar tudo como golpe 😉</p>
+  <ul class="regras-rapidas" aria-label="Pontuação">
+    <li>✅ Acertou golpe/seguro: +10</li>
+    <li>🔍 Pista encontrada: +5</li>
+    <li>✖ Marcou o que não é pista: −2</li>
+  </ul>
+
   <label for="team"><b>Nome da dupla</b></label>
-  <input id="team" maxlength="40" placeholder="Ex.: Ana e Pedro" class="campo">
-  <button class="btn go" id="go">Começar a caçada</button>
+  <input type="text" id="team" class="campo" maxlength="40" placeholder="Ex.: Ana e Pedro" autocomplete="off">
+  <p class="nota">🔒 O nome fica só neste computador e some quando a página fecha. Pode usar apelido!</p>
+
+  <fieldset>
+    <legend>Nível de dificuldade</legend>
+    <div class="niveis">
+      <label class="nivel-op sel"><input type="radio" name="nivel" value="1" checked><span><b>🟢 Fácil</b><small>Golpes escancarados, pra aquecer.</small></span></label>
+      <label class="nivel-op"><input type="radio" name="nivel" value="2"><span><b>🟡 Médio</b><small>Golpes do dia a dia, alguns bem convincentes.</small></span></label>
+      <label class="nivel-op"><input type="radio" name="nivel" value="3"><span><b>🔴 Difícil</b><small>Golpes caprichados. Muito adulto cai nesses.</small></span></label>
+    </div>
+  </fieldset>
+
+  <button class="btn go" id="go">Começar a caçada 🔍</button>
+
+  <details class="prof" id="prof">
+    <summary>👩‍🏫 Área do(a) professor(a)</summary>
+    <label for="turma"><b>Código da turma</b> <span class="mut">(opcional, ex.: 9B)</span></label>
+    <input type="text" id="turma" class="campo" maxlength="12" placeholder="Ex.: 9B-TARDE" autocomplete="off">
+    <p class="nota">Aparece na placa final, junto com o nome da dupla e os pontos. Fica salvo só neste navegador.</p>
+    <label class="opcao"><input type="checkbox" id="optCaca" checked> Modo caça às pistas</label>
+    <label class="opcao"><input type="checkbox" id="optSom"> Sons de acerto e erro</label>
+  </details>
 </section>
 
-<section id="game" class="hide">
-  <div class="top"><span class="pill" id="count"></span><span class="pill" id="score"></span></div>
-  <div class="bar"><i id="prog"></i></div>
-  <span class="ch" id="chan"></span>
-  <div class="msg" id="msg"></div>
-  <div class="ans">
-    <button class="btn bad" id="bBad">🚩 Golpe</button>
-    <button class="btn ok" id="bOk">✅ Seguro</button>
+<!-- ================= JOGO ================= -->
+<section id="game" class="hide" aria-labelledby="count">
+  <div class="top">
+    <div class="grupo">
+      <span class="pill" id="count"></span>
+      <span class="pill" id="nivelPill"></span>
+    </div>
+    <div class="grupo">
+      <span class="pill pts" id="score" aria-live="polite"></span>
+      <button class="btn mini" id="somBtn" aria-pressed="false" title="Ligar ou desligar sons">🔇 Som</button>
+    </div>
   </div>
-  <div id="fb" class="fb hide"></div>
-  <button class="btn go hide full" id="next">Próxima mensagem →</button>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+
+  <div class="jogo-grid">
+    <div class="col-msg">
+      <span class="ch" id="chan"></span>
+      <p class="ctx hide" id="ctx"></p>
+      <div id="msg" class="msg-area"></div>
+    </div>
+    <div class="col-acao">
+      <div id="cacaBox" class="caca-box">
+        <p>🔍 <b>Passo 1:</b> toquem nas partes da mensagem que parecem suspeitas (remetente, link, pressa, pedido de senha ou dinheiro). Toque de novo pra desmarcar.</p>
+        <p><b>Passo 2:</b> decidam: golpe ou seguro?</p>
+        <p class="pts-info">+5 por pista certa · −2 por marcação errada</p>
+        <div class="contador" id="contador" aria-live="polite">🚩 Marcadas: 0</div>
+      </div>
+      <div class="ans">
+        <button class="btn bad" id="bBad">🚩 Golpe</button>
+        <button class="btn ok" id="bOk">✅ Seguro</button>
+      </div>
+      <div id="fb" class="fb hide" tabindex="-1"></div>
+      <button class="btn go hide full" id="next">Próxima mensagem →</button>
+    </div>
+  </div>
 </section>
 
-<section id="end" class="hide center">
-  <p class="mut" id="endTeam"></p>
-  <div class="big" id="endScore"></div>
-  <p class="lead" id="endMsg"></p>
-  <p class="mut">Mostre esta tela para o(a) professor(a) anotar no placar da aula.</p>
-  <button class="btn" id="again">Jogar de novo</button>
+<!-- ================= FINAL ================= -->
+<section id="end" class="hide center" aria-labelledby="t-fim">
+  <h1 class="sr" id="t-fim">Resultado da dupla</h1>
+  <div class="placa" id="placa">
+    <dl class="placa-linhas">
+      <dt>Turma</dt><dd class="turma-big" id="pTurma"></dd>
+      <dt>Dupla</dt><dd id="pDupla"></dd>
+      <dt>Nível</dt><dd id="pNivel"></dd>
+    </dl>
+    <div class="big" id="pPts"></div>
+    <div class="selo" id="pSelo"></div>
+    <div class="placa-stats" id="pStats"></div>
+  </div>
+  <p class="mut">📸 Mostrem, fotografem ou ditem esta placa pro(a) professor(a) anotar no placar.</p>
+  <div class="end-acoes">
+    <button class="btn go" id="again">Jogar de novo (mesmo nível)</button>
+    <button class="btn" id="inicio">Trocar nível / voltar ao início</button>
+  </div>
+
+  <h2>🔎 Revisão: onde vocês escorregaram</h2>
+  <div id="revisao"></div>
+
+  <h2>🛡️ As 5 regras de ouro contra golpes</h2>
+  <ol class="regras">
+    <li><b>Desconfie da pressa.</b> Urgência, ameaça e "só hoje" são a arma nº 1 do golpista.</li>
+    <li><b>Não clique: vá pelo caminho oficial.</b> Abra o app ou digite o endereço você mesmo. E confira o final do endereço.</li>
+    <li><b>Senha e código são só seus.</b> Nenhuma empresa, banco ou jogo de verdade pede.</li>
+    <li><b>Pediu Pix? Confirme por outro caminho.</b> Ligue pro número que você já tinha e leia o nome de quem recebe.</li>
+    <li><b>Bom demais pra ser verdade? Então não é.</b> Na dúvida, mostre pra um adulto de confiança antes de fazer qualquer coisa.</li>
+  </ol>
 </section>
 
 </main>
+<script src="js/mensagens.js"></script>
+<script src="js/canais.js"></script>
+<script src="js/efeitos.js"></script>
 <script src="js/jogo.js"></script>
 </body>
 </html>
