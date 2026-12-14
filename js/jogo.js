@@ -1,0 +1,30 @@
+{
+const Q=[
+{c:'SMS',av:'#e67e22',from:'ENTREGAS JÁ',sub:'Número: 29784',body:'Sua encomenda está RETIDA. Pague a taxa de R$ 2,49 em até 24h ou ela será devolvida: ',link:'entregasja-taxa.com/pagar',g:1,p:['Você nem estava esperando encomenda e aparece uma taxa do nada.','O link tem um endereço estranho, que não é o site oficial.','Pressão de tempo: "em até 24h".']},
+{c:'WhatsApp',av:'#25d366',from:'+55 11 9xxxx-4821',sub:'Número não salvo',body:'Oi mãe, troquei de número! 😅 Salva esse aí. Preciso de um Pix de R$ 800 urgente pra pagar uma conta, te devolvo amanhã.',g:1,p:['Número desconhecido dizendo ser alguém da família.','Pede dinheiro com urgência.','Como checar: ligue para o número antigo da pessoa antes de qualquer Pix.']},
+{c:'E-mail',av:'#2e86de',from:'Secretaria da Escola',sub:'secretaria@escola.sp.gov.br',body:'Olá, famílias! A reunião de pais será no dia 12, às 18h, no pátio. Contamos com a presença de vocês.',g:0,p:['Remetente conhecido, com endereço oficial.','Não pede senha, dinheiro nem dados.','Não tem link nem anexo suspeito.']},
+{c:'E-mail',av:'#8e44ad',from:'Suporte BlockCraft',sub:'suporte@blockcraft-seguranca.xyz',body:'ATENÇÃO! Sua conta será BANIDA em 24 horas por atividade suspeita. Confirme seu usuário e senha agora: ',link:'blockcraft-seguranca.xyz/login',g:1,p:['Ameaça e pressa ("banida em 24 horas").','Pede sua senha: nenhum site sério pede senha por e-mail.','Endereço estranho terminado em .xyz.']},
+{c:'SMS',av:'#34495e',from:'Verificação',sub:'Você acabou de pedir para entrar no app',body:'Seu código de acesso é 482913. Não compartilhe esse código com ninguém.',g:0,p:['Você mesmo pediu o código agora.','A mensagem diz para NÃO compartilhar e não tem link.','Atenção: se alguém te pedir esse código depois, aí é golpe!']},
+{c:'Instagram',av:'#e1306c',from:'@promo.celulares.oficiaal',sub:'Mensagem direta',body:'🎉 PARABÉNS!!! Você foi sorteado(a) e ganhou um celular novo! Para receber, é só pagar o frete de R$ 39,90 no link da bio.',g:1,p:['Você não participou de nenhum sorteio.','Prêmio bom demais com pagamento antes.','Perfil com nome esquisito ("oficiaal").']},
+{c:'SMS',av:'#c0392b',from:'BANCO AURORA',sub:'Número: 27420',body:'Compra de R$ 1.200,00 APROVADA em LOJA ONLINE. Se não reconhece, ligue AGORA para 0800 555 0199.',g:1,p:['O susto é proposital, para você agir sem pensar.','O golpe está no telefone da mensagem: quem atende é o golpista.','Como checar: ligue só no número que está atrás do cartão ou abra o app do banco.']},
+{c:'Navegador',av:'#16a085',from:'megashop.com.br',sub:'🔒 https://www.megashop.com.br/carrinho',body:'Você digitou o endereço da loja que já conhece e está finalizando uma compra no carrinho.',g:0,p:['Foi você quem digitou o endereço, não clicou em link de mensagem.','O endereço está certinho e tem o cadeado (conexão cifrada).','O cadeado sozinho não garante nada, mas aqui todas as pistas batem.']},
+{c:'E-mail',av:'#f39c12',from:'Prof. Carla (Matemática)',sub:'carla.souza@escola.sp.gov.br',body:'Turma, a atividade de frações já está no Google Sala de Aula. Entrem pelo app da escola, como sempre.',g:0,p:['Professora conhecida, com e-mail oficial da escola.','Manda entrar pelo caminho de sempre, sem link estranho.','Não pede senha nem dinheiro.']},
+{c:'WhatsApp',av:'#25d366',from:'Vagas Rápidas 💰',sub:'Grupo: Renda Extra Fácil',body:'Ganhe R$ 300 POR DIA só curtindo vídeos! 🤑 Vagas limitadas! Para liberar seu acesso, pague R$ 50 de cadastro.',g:1,p:['Dinheiro fácil demais para ser verdade.','Pede pagamento para "liberar" o trabalho.','"Vagas limitadas" = pressão para você não pensar.']}
+];
+const $=s=>document.querySelector(s);
+let order=[],i=0,pts=0,hits=0,team='';
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function show(id){['start','game','end'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id))}
+function render(){const q=Q[order[i]];$('#count').textContent='Mensagem '+(i+1)+' de '+Q.length;$('#score').textContent=pts+' pontos';$('#prog').style.width=(i/Q.length*100)+'%';$('#chan').textContent=q.c;
+ const m=$('#msg');m.innerHTML='';const hd=document.createElement('div');hd.className='hd';const av=document.createElement('div');av.className='av';av.style.background=q.av;av.textContent=q.from.replace(/[^A-Za-zÀ-ú0-9]/g,'').charAt(0).toUpperCase()||'?';const t=document.createElement('div');const f=document.createElement('div');f.className='from';f.textContent=q.from;const s=document.createElement('div');s.className='sub';s.textContent=q.sub;t.append(f,s);hd.append(av,t);
+ const b=document.createElement('div');b.className='body';b.textContent=q.body;if(q.link){const l=document.createElement('span');l.className='link';l.textContent=q.link;b.append(l)}m.append(hd,b);
+ $('#fb').classList.add('hide');$('#next').classList.add('hide');$('#bBad').disabled=$('#bOk').disabled=false}
+function answer(g){const q=Q[order[i]];const right=(g===q.g);if(right){pts+=10;hits++}$('#bBad').disabled=$('#bOk').disabled=true;$('#score').textContent=pts+' pontos';
+ const fb=$('#fb');fb.className='fb '+(right?'right':'wrong');fb.innerHTML='';const h=document.createElement('b');h.textContent=(right?'Acertou! ':'Errou! ')+'Essa mensagem é '+(q.g?'GOLPE 🚩':'SEGURA ✅');const ul=document.createElement('ul');q.p.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.append(li)});fb.append(h,ul);
+ $('#next').textContent=i===Q.length-1?'Ver resultado':'Próxima mensagem →';$('#next').classList.remove('hide')}
+$('#bBad').onclick=()=>answer(1);$('#bOk').onclick=()=>answer(0);
+$('#next').onclick=()=>{i++;if(i<Q.length)render();else finish()};
+function finish(){show('end');$('#endTeam').textContent=team;$('#endScore').textContent=pts;$('#endMsg').textContent=hits+' de '+Q.length+' acertos'+(hits>=9?' — caçadores profissionais! 🏆':hits>=6?' — mandaram bem! 👏':' — bora revisar as pistas 👀')}
+function start(){team=$('#team').value.trim()||'Dupla sem nome';order=shuffle([...Q.keys()]);i=0;pts=0;hits=0;show('game');render()}
+$('#go').onclick=start;$('#again').onclick=()=>show('start');
+}
