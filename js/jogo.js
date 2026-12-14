@@ -250,7 +250,8 @@
       topo.appendChild(el('b', null, Canais.semMarcas(m.canal === 'web' ? m.url : m.de)));
       card.appendChild(topo);
       var resumo = Canais.semMarcas(m.assunto || m.titulo || m.corpo).replace(/\s+/g, ' ');
-      card.appendChild(el('p', 'rev-resumo', '“' + (resumo.length > 120 ? resumo.slice(0, 117) + '…' : resumo) + '”'));
+      if (resumo.length > 120) resumo = resumo.slice(0, 120).replace(/\s+\S*$/, '') + '…'; // corta entre palavras
+      card.appendChild(el('p', 'rev-resumo', '“' + resumo + '”'));
       card.appendChild(el('p', null, 'Vocês responderam: ' + (r.resposta ? 'Golpe' : 'Seguro') + '.'));
       var ul = el('ul');
       pistasDe(m).forEach(function (p) {

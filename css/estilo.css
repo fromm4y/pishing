@@ -24,7 +24,7 @@ h2{font-size:clamp(22px,4vw,30px);margin-top:1.4em}
 .btn.bad{background:var(--redbtn);border-color:var(--redbtn);color:#fff;font-size:20px}
 .btn.ok{background:var(--greenbtn);border-color:var(--greenbtn);color:#06210f;font-size:20px}
 .btn.esc:disabled{opacity:1;border-color:#fff;box-shadow:0 0 0 3px #000 inset}
-.btn.esc::after{content:' ← vocês'; font-size:14px}
+.btn.esc::after{content:'vocês escolheram';display:block;font-size:13px;font-weight:600}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.mini{min-height:40px;padding:6px 12px;font-size:14px;border-radius:99px}
 .full{margin-top:14px;width:100%}

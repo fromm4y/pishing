@@ -19,7 +19,7 @@
  * Opcional em todos: contexto (a situação, aparece em itálico e não é clicável)
  */
 var TIPOS_PISTA = {
-  remetente: { icone: '👤', nome: 'Remetente estranho' },
+  remetente: { icone: '👤', nome: 'Remetente ou recebedor estranho' },
   link: { icone: '🔗', nome: 'Link ou endereço falso' },
   urgencia: { icone: '⏰', nome: 'Pressa, susto ou ameaça' },
   dados: { icone: '🔑', nome: 'Pede senha, código ou dados' },
