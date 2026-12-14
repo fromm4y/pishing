@@ -180,7 +180,8 @@ var MENSAGENS = [
     dicas: [
       'O susto da compra alta é proposital, pra você ligar sem pensar.',
       'O golpe está no telefone: quem atende é o golpista, fingindo ser do banco.',
-      'Como checar: ligue só no número que está atrás do cartão ou abra o app do banco.'
+      'Como checar: ligue só no número que está atrás do cartão ou abra o app do banco.',
+      'Sim, o SMS veio do mesmo número que o banco usa: golpista consegue disfarçar o remetente de SMS.'
     ]
   },
   {
